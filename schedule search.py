@@ -1,6 +1,6 @@
 """
 FINAL ASSIGNMENT : Schedule Search
-Auteur : Jasdeep Singh - IPSA, April 2026
+Auteur : Divine Le Blanc IPSA, April 2026
 """
 
 import time
@@ -15,13 +15,13 @@ from functools import reduce
 
 
 def task_tau1():
-    """Multiplie deux grands nombres aléatoires"""
+    #Multiplie deux grands nombres aléatoires
     a = random.getrandbits(10000)
     b = random.getrandbits(10000)
     return a * b
 
 def measure_wcet(n_runs=1000):
-    """Mesure Min, Max, Q1, Q2, Q3 et WCET sur n_runs exécutions."""
+    #Mesure Min, Max, Q1, Q2, Q3 et WCET sur n_runs exécutions.
     times = []
     for _ in range(n_runs):
         start = time.perf_counter()
@@ -53,10 +53,10 @@ def measure_wcet(n_runs=1000):
 # PARTIE 2 : Définition des tâches
 
 def build_tasks(C1):
-    """
-    Retourne la liste des tâches sous forme de dicts.
-    Chaque tâche : { 'name', 'C' (WCET), 'T' (période = deadline) }
-    """
+    
+    #Retourne la liste des tâches sous forme de dicts.
+    #Chaque tâche : { 'name', 'C' (WCET), 'T' (période = deadline) }
+    
     return [
         {"name": "τ1", "C": C1, "T": 10},
         {"name": "τ2", "C": 3,  "T": 10},
@@ -81,10 +81,10 @@ def utilization(tasks):
     return sum(t["C"] / t["T"] for t in tasks)
 
 def check_schedulability(tasks):
-    """
-    Test d'utilisation : U ≤ 1.
-    Pour du non-préemptif, on vérifie aussi U ≤ 1 (condition nécessaire).
-    """
+    
+    #Test d'utilisation : U ≤ 1.
+    #Pour du non-préemptif, on vérifie aussi U ≤ 1 (condition nécessaire).
+    
     U = utilization(tasks)
     print(f"\n{'='*55}")
     print("VERIFICATION OF SCHEDULABILITY")
@@ -104,10 +104,10 @@ def check_schedulability(tasks):
 
 
 def generate_jobs(tasks, H):
-    """
-    Génère tous les jobs sur l'hyperpériode H.
-    Chaque job : { 'task', 'release', 'deadline', 'C', 'name' }
-    """
+    
+    #Génère tous les jobs sur l'hyperpériode H.
+    #Chaque job : { 'task', 'release', 'deadline', 'C', 'name' }
+    
     jobs = []
     for t in tasks:
         for k in range(H // t["T"]):
@@ -182,11 +182,9 @@ def schedule_nonpreemptive(jobs, allow_miss_tau5=False):
 
 
 def compute_response_times(schedule):
-    """
-    Calcule le response time de chaque job avec la formule de l'énoncé.
-    R_ij^n = C_ij^n + max(R_ij^{n-1} - (a_ij^n - a_ij^{n-1}), 0)
-
-    """
+    #Calcule le response time de chaque job avec la formule de l'énoncé.
+    #R_ij^n = C_ij^n + max(R_ij^{n-1} - (a_ij^n - a_ij^{n-1}), 0)
+    
     # Grouper par tâche
     by_task = {}
     for entry in schedule:
@@ -217,12 +215,10 @@ def compute_response_times(schedule):
 
 
 def print_schedule(schedule, title="SCHEDULE"):
-    print(f"\n{'='*70}")
+    
     print(f"{title}")
-    print(f"{'='*70}")
     print(f"{'Job':<12} {'Release':>7} {'Start':>6} {'End':>5} {'Deadline':>9} "
           f"{'Wait':>5} {'RT':>5} {'Miss?':>6}")
-    print("-" * 70)
 
     total_wait    = 0
     total_idle    = 0
@@ -243,7 +239,6 @@ def print_schedule(schedule, title="SCHEDULE"):
               f"{rt_str:>5} {miss_str:>6}")
         prev_end = entry["end"]
 
-    print("-" * 70)
     print(f"  Total wait time  : {total_wait}")
     print(f"  Total idle  time    : {total_idle}")
     print(f"  Deadlines missed    : {missed_count}")
@@ -253,17 +248,17 @@ def print_schedule(schedule, title="SCHEDULE"):
         print(f"  {missed_count} deadline missed")
 
     
-    print(f"\n  → Temps d'attente total ({total_wait}) + Idle ({total_idle}) "
+    print(f"\n   Temps d'attente total ({total_wait}) + Idle ({total_idle}) "
           f"= {total_wait + total_idle} (constant pour un hyperperiod donné)")
 
 
-# ─────────────────────────────────────────────
+
 # MAIN
-# ─────────────────────────────────────────────
+
 
 if __name__ == "__main__":
 
-    # ── Étape 1 : WCET de τ1 ──────────────────
+    #  Étape 1 : WCET de τ1 
     print("Mesure du WCET de τ1 (1000 runs)...")
     stats = measure_wcet(1000)
     print("STATISTIQUES OF EXÉCUTION OF τ1 (en µs)")
@@ -274,7 +269,7 @@ if __name__ == "__main__":
     C1 = 3  # unités de temps (ex : ms). 
     print(f"\n   WCET used for simulation : C1 = {C1} units")
 
-    # ── Étape 2 : Schedulabilité ───────────────
+    #  Étape 2 : Schedulabilité
     tasks = build_tasks(C1)
     schedulable = check_schedulability(tasks)
     if not schedulable:
@@ -285,20 +280,20 @@ if __name__ == "__main__":
     print(f"\n  Hyperpériode H = {H}")
     print(f"  Number total of jobs = {sum(H // t['T'] for t in tasks)}")
 
-    # ── Étape 3 : Schedule normal (toutes deadlines respectées) ──
+    # Étape 3 : Schedule normal (toutes deadlines respectées) 
     jobs = generate_jobs(tasks, H)
     sched = schedule_nonpreemptive(jobs, allow_miss_tau5=False)
     sched = compute_response_times(sched)
     print_schedule(sched, "SCHEDULE NON-PRÉEMPTIF (EDF)")
 
-    # ── Étape 4 : Schedule avec τ5 autorisée à rater ──
+    # Étape 4 : Schedule avec τ5 autorisée à rater 
     print("SCHEDULE with τ5 authorized to miss its deadline")
     jobs2  = generate_jobs(tasks, H)
     sched2 = schedule_nonpreemptive(jobs2, allow_miss_tau5=True)
     sched2 = compute_response_times(sched2)
     print_schedule(sched2, "SCHEDULE — τ5 can miss")
 
-    # ── Comparaison finale ─────────────────────
+    # Comparaison finale 
     wait1 = sum(e["wait"] for e in sched)
     wait2 = sum(e["wait"] for e in sched2)
     print("COMPARAISON")
